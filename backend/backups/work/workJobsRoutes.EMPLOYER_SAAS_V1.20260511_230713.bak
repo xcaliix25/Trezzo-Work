@@ -1,0 +1,186 @@
+import express from "express";
+import JobListing from "../models/work/JobListing.js";
+import PersonalDocument from "../models/work/PersonalDocument.js";
+import { authenticateToken, attachUser } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+function getUserId(req) {
+  return req.user?._id || req.user?.id || null;
+}
+
+function cleanString(value, fallback = "") {
+  return String(value || fallback).trim();
+}
+
+function cleanNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+// =======================
+// GET JOB LIST
+// =======================
+router.get("/", async (req, res, next) => {
+  try {
+    const items = await JobListing.find({
+      status: "active",
+    })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    return res.json({ ok: true, items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =======================
+// GET JOB APPLICATIONS (firma)
+// =======================
+router.get("/:id/applications", authenticateToken, attachUser, async (req, res, next) => {
+  try {
+    const employerUserId = getUserId(req);
+    if (!employerUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const job = await JobListing.findOne({
+      _id: req.params.id,
+      employerUserId,
+    }).lean();
+
+    if (!job) {
+      return res.status(404).json({ ok: false, message: "Nabídka nebyla nalezena nebo k ní nemáš přístup." });
+    }
+
+    const items = await PersonalDocument.find({
+      jobListingId: req.params.id,
+      direction: "candidate_to_employer",
+      employerUserId,
+      archivedAt: null,
+      visibility: "private",
+    })
+      .sort({ createdAt: -1 })
+      .limit(300)
+      .lean();
+
+    return res.json({ ok: true, job, items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =======================
+// APPLY TO JOB (candidate)
+// =======================
+/* TM_WORK_JOB_APPLY_ROUTE_V1 */
+router.post("/:id/apply", authenticateToken, attachUser, async (req, res, next) => {
+  try {
+    const candidateUserId = getUserId(req);
+    if (!candidateUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const job = await JobListing.findOne({
+      _id: req.params.id,
+      status: "active",
+    }).lean();
+
+    if (!job) {
+      return res.status(404).json({ ok: false, message: "Pracovní nabídka nebyla nalezena nebo už není aktivní." });
+    }
+
+    const body = req.body || {};
+    const message = cleanString(body.message).slice(0, 50000);
+    const candidateEmail = cleanString(body.candidateEmail || req.user?.email).toLowerCase().slice(0, 180);
+
+    const application = await PersonalDocument.create({
+      ownerUserId: candidateUserId,
+      type: "work_document",
+      title: cleanString(body.title, `Reakce na nabídku – ${job.title || "Pracovní nabídka"}`).slice(0, 180),
+      format: "json",
+      content: {
+        source: "work_job_apply",
+        jobListingId: String(job._id || req.params.id),
+        jobTitle: job.title || "",
+        company: job.company || "",
+        candidateSnapshot: body.candidate || {},
+        cvDocumentId: cleanString(body.cvDocumentId).slice(0, 80),
+        motivationDocumentId: cleanString(body.motivationDocumentId).slice(0, 80),
+      },
+      plainText: message,
+      direction: "candidate_to_employer",
+      status: "sent",
+      jobListingId: job._id,
+      candidateUserId,
+      employerUserId: job.employerUserId || null,
+      candidateEmail,
+      employerEmail: cleanString(body.employerEmail || "").toLowerCase().slice(0, 180),
+      jobTitle: cleanString(job.title).slice(0, 180),
+      company: cleanString(job.company).slice(0, 180),
+      message,
+      visibility: "private",
+    });
+
+    await JobListing.updateOne(
+      { _id: job._id },
+      { $inc: { applicantsCount: 1 } },
+    );
+
+    return res.status(201).json({ ok: true, item: application });
+  } catch (err) {
+    next(err);
+  }
+});
+/* /TM_WORK_JOB_APPLY_ROUTE_V1 */
+
+// =======================
+// GET JOB DETAIL
+// =======================
+router.get("/:id", async (req, res, next) => {
+  try {
+    const item = await JobListing.findById(req.params.id).lean();
+
+    if (!item) {
+      return res.status(404).json({ ok: false, message: "Job nebyl nalezen." });
+    }
+
+    return res.json({ ok: true, item });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =======================
+// CREATE JOB (firma)
+// =======================
+router.post("/", authenticateToken, attachUser, async (req, res, next) => {
+  try {
+    const employerUserId = getUserId(req);
+    if (!employerUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const body = req.body || {};
+
+    const job = await JobListing.create({
+      employerUserId,
+      title: cleanString(body.title).slice(0, 180),
+      description: cleanString(body.description).slice(0, 20000),
+      company: cleanString(body.company).slice(0, 180),
+      location: cleanString(body.location).slice(0, 180),
+      salaryFrom: cleanNumber(body.salaryFrom),
+      salaryTo: cleanNumber(body.salaryTo),
+      jobType: cleanString(body.jobType, "fulltime"),
+      status: "active",
+    });
+
+    return res.status(201).json({ ok: true, item: job });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

@@ -1,0 +1,100 @@
+import express from "express";
+import PersonalDocument from "../models/work/PersonalDocument.js";
+
+const router = express.Router();
+
+function getUserId(req) {
+  return req.user?._id || req.user?.id || null;
+}
+
+function cleanString(value, fallback = "") {
+  return String(value || fallback).trim();
+}
+
+router.get("/me", async (req, res, next) => {
+  try {
+    const ownerUserId = getUserId(req);
+    if (!ownerUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const items = await PersonalDocument.find({
+      ownerUserId,
+      visibility: "private",
+      archivedAt: null,
+    })
+      .sort({ updatedAt: -1, createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    return res.json({ ok: true, items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/", async (req, res, next) => {
+  try {
+    const ownerUserId = getUserId(req);
+    if (!ownerUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const body = req.body || {};
+    const title = cleanString(body.title, "Nový osobní dokument").slice(0, 180);
+
+    const doc = await PersonalDocument.create({
+      ownerUserId,
+      type: cleanString(body.type, "work_document"),
+      title,
+      templateId: cleanString(body.templateId).slice(0, 80),
+      format: cleanString(body.format, "json"),
+      content: body.content && typeof body.content === "object" ? body.content : {},
+      plainText: cleanString(body.plainText).slice(0, 50000),
+      visibility: "private",
+    });
+
+    return res.status(201).json({ ok: true, item: doc });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/:id/download", async (req, res, next) => {
+  try {
+    const ownerUserId = getUserId(req);
+    if (!ownerUserId) {
+      return res.status(401).json({ ok: false, message: "Nejprve se přihlas." });
+    }
+
+    const item = await PersonalDocument.findOne({
+      _id: req.params.id,
+      ownerUserId,
+      visibility: "private",
+      archivedAt: null,
+    }).lean();
+
+    if (!item) {
+      return res.status(404).json({ ok: false, message: "Dokument nebyl nalezen." });
+    }
+
+    const safeTitle = cleanString(item.title, "osobni-dokument")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase();
+
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${safeTitle || "osobni-dokument"}.txt"`,
+    );
+
+    return res.send(item.plainText || "");
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

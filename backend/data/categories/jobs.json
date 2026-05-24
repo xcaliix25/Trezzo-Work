@@ -1,0 +1,260 @@
+[
+    {
+      "id": "jobs",
+      "slug": "prace",
+      "label": "Práce a brigády",
+      "group": "jobs",
+      "icon": "briefcase",
+      "order": 110,
+      "isLeaf": false,
+      "isActive": true,
+      "allowedAccountTypes": ["FREE", "PLUS", "BIZ", "ADMIN"],
+      "seo": {
+        "titleTemplate": "Práce & brigády | TrezzoMarket.cz",
+        "metaDescription": "Najdi práci, brigádu, projekt, freelancera nebo odborníka. Nabídky od firem, živnostníků i domácích projektů."
+      },
+      "children": [
+  
+        {
+          "id": "jobs-hpp",
+          "slug": "prace-hpp",
+          "label": "Práce na HPP",
+          "group": "jobs",
+          "icon": "id-badge",
+          "order": 111,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "salary", "label": { "cs": "Mzda (Kč/měsíc)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" },
+            { "key": "experience", "label": { "cs": "Zkušenosti" }, "type": "select",
+              "options": ["Junior", "Mid", "Senior"] },
+            { "key": "workMode", "label": { "cs": "Forma práce" }, "type": "select",
+              "options": ["On-site", "Hybrid", "Remote"] },
+            { "key": "contract", "label": { "cs": "Smlouva" }, "type": "select",
+              "options": ["HPP", "DPP", "DPČ"] }
+          ],
+          "seo": {
+            "titleTemplate": "Práce na HPP | TrezzoMarket.cz",
+            "metaDescription": "Nabídky pracovních pozic na hlavní pracovní poměr v celé ČR."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-parttime",
+          "slug": "brigady",
+          "label": "Brigády",
+          "group": "jobs",
+          "icon": "clock",
+          "order": 112,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "wage", "label": { "cs": "Hodinová mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" },
+            { "key": "age", "label": { "cs": "Věk" }, "type": "number" },
+            { "key": "schedule", "label": { "cs": "Směny" }, "type": "select",
+              "options": ["Ranní", "Odpolední", "Noční", "Flexibilní"] }
+          ],
+          "seo": {
+            "titleTemplate": "Brigády | TrezzoMarket.cz",
+            "metaDescription": "Brigády pro studenty, maminky i aktivní seniory v celé ČR."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-it",
+          "slug": "it-technologie",
+          "label": "IT & Technologie",
+          "group": "jobs",
+          "icon": "laptop-code",
+          "order": 113,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "stack", "label": { "cs": "Technologie" }, "type": "tags" },
+            { "key": "experience", "label": { "cs": "Seniorita" }, "type": "select",
+              "options": ["Junior", "Mid", "Senior", "Lead"] },
+            { "key": "workMode", "label": { "cs": "Forma práce" }, "type": "select",
+              "options": ["Remote", "Hybrid", "On-site"] }
+          ],
+          "seo": {
+            "titleTemplate": "IT & Technologie | TrezzoMarket.cz",
+            "metaDescription": "Programátoři, testeři, devops, analytici, správci systémů. Nabídky v IT."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-admin",
+          "slug": "administrativa",
+          "label": "Administrativa",
+          "group": "jobs",
+          "icon": "file-lines",
+          "order": 114,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" },
+            { "key": "workMode", "label": { "cs": "Forma práce" }, "type": "select",
+              "options": ["On-site", "Hybrid", "Remote"] }
+          ],
+          "seo": {
+            "titleTemplate": "Administrativa | TrezzoMarket.cz",
+            "metaDescription": "Administrativní pozice – recepce, call centra, backoffice, office manažeři."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-craft",
+          "slug": "remesla",
+          "label": "Řemesla",
+          "group": "jobs",
+          "icon": "hammer",
+          "order": 115,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "profession", "label": { "cs": "Obor" }, "type": "select",
+              "options": ["Elektrikář", "Instalatér", "Zedník", "Tesař", "Truhlář", "Mechanik", "Zámečník", "Jiné"] },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Řemesla | TrezzoMarket.cz",
+            "metaDescription": "Řemeslníci a manuální práce – elektrikáři, instalatéři, truhláři, mechanici."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-logistics",
+          "slug": "doprava-logistika",
+          "label": "Doprava & logistika",
+          "group": "jobs",
+          "icon": "truck",
+          "order": 116,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "role", "label": { "cs": "Pozice" }, "type": "select",
+              "options": ["Řidič B", "Řidič C", "Řidič CE", "Kurýr", "Logistik", "Skladník", "Dispatcher"] },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Doprava & logistika | TrezzoMarket.cz",
+            "metaDescription": "Řidiči, skladníci a logistické pozice – nabídky z celé ČR."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-gastro",
+          "slug": "gastronomie",
+          "label": "Gastronomie",
+          "group": "jobs",
+          "icon": "utensils",
+          "order": 117,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "role", "label": { "cs": "Pozice" }, "type": "select",
+              "options": ["Kuchař", "Číšník/Servírka", "Barman", "Pekař", "Fastfood pracovník"] },
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Gastronomie | TrezzoMarket.cz",
+            "metaDescription": "Práce v gastronomii – kuchaři, číšníci, baristi, fastfood pozice."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-marketing",
+          "slug": "marketing-media",
+          "label": "Marketing & média",
+          "group": "jobs",
+          "icon": "bullhorn",
+          "order": 118,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "specialization", "label": { "cs": "Obor" }, "type": "select",
+              "options": ["Copywriting", "PPC", "SEO", "Social media", "Grafika", "Video editing", "PR"] },
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "remotePossible", "label": { "cs": "Možnost remote" }, "type": "select",
+              "options": ["Ano", "Ne"] }
+          ],
+          "seo": {
+            "titleTemplate": "Marketing & média | TrezzoMarket.cz",
+            "metaDescription": "Marketingové a kreativní pozice – copywriter, PPC specialista, grafik, kameraman."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-finance",
+          "slug": "finance-ucetnictvi",
+          "label": "Finance & účetnictví",
+          "group": "jobs",
+          "icon": "coins",
+          "order": 119,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "role", "label": { "cs": "Pozice" }, "type": "select",
+              "options": ["Účetní", "Asistent účetní", "Kontrolor", "Analytik", "Finanční poradce"] },
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Finance & účetnictví | TrezzoMarket.cz",
+            "metaDescription": "Účetnictví, finanční řízení, poradenství a controlling."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-industry",
+          "slug": "vyroba-prumysl",
+          "label": "Výroba & průmysl",
+          "group": "jobs",
+          "icon": "industry",
+          "order": 120,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "role", "label": { "cs": "Pozice" }, "type": "select",
+              "options": ["Operátor výroby", "Montážník", "Svářeč", "Seřizovač", "Obsluha strojů"] },
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Výroba & průmysl | TrezzoMarket.cz",
+            "metaDescription": "Průmyslové a výrobní pozice – operátoři, montéři, svářeči, obsluha strojů."
+          },
+          "children": []
+        },
+  
+        {
+          "id": "jobs-health",
+          "slug": "zdravotnictvi",
+          "label": "Zdravotnictví",
+          "group": "jobs",
+          "icon": "stethoscope",
+          "order": 121,
+          "isLeaf": true,
+          "attributes": [
+            { "key": "role", "label": { "cs": "Pozice" }, "type": "select",
+              "options": ["Zdravotní sestra", "Lékař", "Pečovatel", "Fyzioterapeut", "Zubní asistent"] },
+            { "key": "salary", "label": { "cs": "Mzda (Kč)" }, "type": "number" },
+            { "key": "location", "label": { "cs": "Lokalita" }, "type": "text" }
+          ],
+          "seo": {
+            "titleTemplate": "Zdravotnictví | TrezzoMarket.cz",
+            "metaDescription": "Zdravotnické profese – sestry, lékaři, pečovatelé, fyzioterapeuti a další."
+          },
+          "children": []
+        }
+  
+      ]
+    }
+  ]
+  
